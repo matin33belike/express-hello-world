@@ -45,6 +45,19 @@ app.get('/series', (req, res) =>{
   res.json(series)
 })
 
+app.get('/erro', (req, res) => {
+    throw new Error('Erro simulado: bug em produção!')
+})
+ 
+// Middleware global de tratamento de erros
+app.use((err, req, res, next) => {
+    console.error(`[ERRO] ${req.method} ${req.originalUrl} -> ${err.message}`)
+    res.status(500).json({
+        erro: 'Erro interno do servidor',
+        mensagem: err.message
+    })
+})
+
 app.listen(port, () => console.log(`Example app listening on port ${port}!`));
 
 
