@@ -36,6 +36,15 @@ app.get('/pokemons', (req, res) => {
     res.json(pokemons)
 })
 
+app.get('/series', (req, res) =>{
+  const series = [
+    {nome: 'Mr. Robot'},
+    {nome: 'Breaking Bad'},
+    {nome: 'Peaky Blinders'}
+  ]
+  res.json(series)
+})
+
 app.listen(port, () => console.log(`Example app listening on port ${port}!`));
 
 
