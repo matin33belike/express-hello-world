@@ -48,6 +48,34 @@ app.get('/series', (req, res) =>{
 app.get('/erro', (req, res) => {
     throw new Error('Erro simulado: bug em produção!')
 })
+
+app.get('/pokeapi/:nome', async (req, res) => {
+    const nome = req.params.nome.toLowerCase()
+    try {
+        const resposta = await fetch(`https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(nome)}`)
+ 
+        if (resposta.status === 404) {
+            return res.status(404).json({ erro: `Pokémon "${nome}" não encontrado` })
+        }
+        if (!resposta.ok) {
+            return res.status(502).json({ erro: 'A API externa respondeu com falha', status: resposta.status })
+        }
+ 
+        const dados = await resposta.json()
+        res.json({
+            id: dados.id,
+            nome: dados.name,
+            altura: dados.height,
+            peso: dados.weight,
+            tipos: dados.types.map(t => t.type.name),
+            habilidades: dados.abilities.map(a => a.ability.name),
+            imagem: dados.sprites.front_default
+        })
+    } catch (err) {
+        console.error(`[ERRO] Falha ao consultar a PokéAPI: ${err.message}`)
+        res.status(502).json({ erro: 'Não foi possível consultar a API externa' })
+    }
+})
  
 // Middleware global de tratamento de erros
 app.use((err, req, res, next) => {
